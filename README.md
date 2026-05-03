@@ -114,7 +114,7 @@ root/
 
 ```bash
 # Clone the repo
-git clone https://github.com/your-username/syscli.git
+git clone https://github.com/saurav688/TERMINAL-BASED-COMMAND-LINE-INTERFACE
 cd syscli
 
 # Install CLI dependencies
