@@ -176,25 +176,25 @@ export function DashboardView({ cpu, memory, network, onQuickAction, logs = [] }
               <span className="text-sm text-gray-300 group-hover:text-cyan-400 transition-colors">System Scan</span>
             </button>
             <button
-              onClick={() => onQuickAction('syscli automate backup')}
+              onClick={() => onQuickAction('syscli automate backup daily')}
               className="flex flex-col items-center gap-2 p-4 bg-gray-800/50 hover:bg-gray-800 rounded-lg border border-gray-700 hover:border-cyan-500/50 transition-all group"
             >
               <Database className="w-8 h-8 text-green-400 group-hover:scale-110 transition-transform" />
               <span className="text-sm text-gray-300 group-hover:text-cyan-400 transition-colors">Backup Now</span>
             </button>
             <button
-              onClick={() => onQuickAction('syscli optimize performance')}
+              onClick={() => onQuickAction('syscli status')}
               className="flex flex-col items-center gap-2 p-4 bg-gray-800/50 hover:bg-gray-800 rounded-lg border border-gray-700 hover:border-cyan-500/50 transition-all group"
             >
               <Zap className="w-8 h-8 text-purple-400 group-hover:scale-110 transition-transform" />
-              <span className="text-sm text-gray-300 group-hover:text-cyan-400 transition-colors">Optimize</span>
+              <span className="text-sm text-gray-300 group-hover:text-cyan-400 transition-colors">Status</span>
             </button>
             <button
               onClick={() => onQuickAction('syscli config list')}
               className="flex flex-col items-center gap-2 p-4 bg-gray-800/50 hover:bg-gray-800 rounded-lg border border-gray-700 hover:border-cyan-500/50 transition-all group"
             >
               <Settings className="w-8 h-8 text-cyan-400 group-hover:scale-110 transition-transform" />
-              <span className="text-sm text-gray-300 group-hover:text-cyan-400 transition-colors">Settings</span>
+              <span className="text-sm text-gray-300 group-hover:text-cyan-400 transition-colors">Config</span>
             </button>
           </div>
         </motion.div>
@@ -292,11 +292,11 @@ export function DashboardView({ cpu, memory, network, onQuickAction, logs = [] }
               </button>
             </div>
             <button
-              onClick={() => onQuickAction('syscli files list')}
+              onClick={() => onQuickAction('syscli automate list')}
               className="w-full flex items-center justify-center gap-2 p-3 bg-cyan-900/30 hover:bg-cyan-900/50 rounded-lg border border-cyan-700 hover:border-cyan-500 transition-all group"
             >
               <FolderOpen className="w-5 h-5 text-cyan-400" />
-              <span className="text-sm text-cyan-400">Browse Files</span>
+              <span className="text-sm text-cyan-400">View Scheduled Tasks</span>
             </button>
           </div>
         </motion.div>

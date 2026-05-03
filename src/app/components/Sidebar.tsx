@@ -6,18 +6,18 @@ interface SidebarProps {
 }
 
 const quickCommands = [
-  { icon: Settings, label: 'Config', command: 'syscli config list', color: 'text-cyan-400' },
-  { icon: Database, label: 'Backup', command: 'syscli automate backup', color: 'text-green-400' },
-  { icon: Shield, label: 'Scan', command: 'syscli scan system', color: 'text-yellow-400' },
-  { icon: Zap, label: 'Optimize', command: 'syscli optimize performance', color: 'text-purple-400' },
-  { icon: FolderOpen, label: 'Files', command: 'syscli files list', color: 'text-blue-400' },
-  { icon: Monitor, label: 'Monitor', command: 'syscli monitor start', color: 'text-pink-400' },
+  { icon: Settings,   label: 'Config',  command: 'syscli config list',           color: 'text-cyan-400'   },
+  { icon: Database,   label: 'Backup',  command: 'syscli automate backup daily', color: 'text-green-400'  },
+  { icon: Shield,     label: 'Scan',    command: 'syscli scan system',           color: 'text-yellow-400' },
+  { icon: Zap,        label: 'Status',  command: 'syscli status',                color: 'text-purple-400' },
+  { icon: FolderOpen, label: 'Info',    command: 'syscli info',                  color: 'text-blue-400'   },
+  { icon: Monitor,    label: 'Tasks',   command: 'syscli automate list',         color: 'text-pink-400'   },
 ];
 
 const savedScripts = [
-  { name: 'daily-backup.sh', time: '06:00' },
-  { name: 'system-check.sh', time: '12:00' },
-  { name: 'cleanup.sh', time: '18:00' },
+  { name: 'daily-backup',   command: 'syscli automate backup daily',  time: '06:00' },
+  { name: 'system-check',   command: 'syscli scan system',            time: '12:00' },
+  { name: 'config-list',    command: 'syscli config list',            time: '18:00' },
 ];
 
 export function Sidebar({ onQuickCommand }: SidebarProps) {
@@ -51,6 +51,7 @@ export function Sidebar({ onQuickCommand }: SidebarProps) {
           {savedScripts.map((script, index) => (
             <motion.div
               key={script.name}
+              onClick={() => onQuickCommand(script.command)}
               className="px-3 py-2 rounded bg-gray-900/30 border border-gray-800 hover:border-cyan-900/50 transition-all cursor-pointer group"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

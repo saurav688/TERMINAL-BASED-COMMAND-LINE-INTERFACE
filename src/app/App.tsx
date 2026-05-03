@@ -7,200 +7,97 @@ import { CommandHints } from './components/CommandHints';
 import { ViewToggle } from './components/ViewToggle';
 import { DashboardView } from './components/DashboardView';
 
+const API = 'http://localhost:3001';
+
 const initialLogs: LogEntry[] = [
-  { id: '1', type: 'info', text: 'SysCLI v2.4.1 initialized successfully', timestamp: '10:23:15' },
-  { id: '2', type: 'success', text: 'System modules loaded', timestamp: '10:23:15' },
-  { id: '3', type: 'info', text: 'Ready to accept commands. Type "help" for assistance.', timestamp: '10:23:16' },
+  { id: '1', type: 'info',    text: 'SysCLI v1.0.0 initialized successfully', timestamp: '00:00:00' },
+  { id: '2', type: 'success', text: 'System modules loaded',                   timestamp: '00:00:00' },
+  { id: '3', type: 'info',    text: 'Ready. Type "help" or "syscli help".',    timestamp: '00:00:00' },
 ];
 
 const suggestions = [
-  'syscli config set network auto',
-  'syscli config list',
-  'syscli config reset',
-  'syscli scan system',
-  'syscli scan --deep',
-  'syscli scan network',
-  'syscli automate backup',
-  'syscli automate cleanup',
-  'syscli automate update',
-  'syscli install package',
-  'syscli update system',
-  'syscli monitor start',
-  'syscli monitor stop',
-  'syscli optimize performance',
-  'syscli files list',
-  'syscli help',
-  'syscli version',
-  'syscli status',
+  'syscli help', 'syscli info', 'syscli status',
+  'syscli config set <key> <value>', 'syscli config get <key>', 'syscli config list',
+  'syscli scan system', 'syscli scan system --path .',
+  'syscli automate backup daily', 'syscli automate backup hourly',
+  'syscli automate list', 'syscli automate run', 'syscli automate remove backup',
 ];
 
-const commandResponses: Record<string, { type: 'success' | 'error' | 'warning' | 'info', messages: string[] }> = {
-  'syscli config set network auto': {
-    type: 'success',
-    messages: [
-      'Configuration updated successfully',
-      'Network mode set to: auto',
-      'Changes will take effect immediately',
-    ]
-  },
-  'syscli scan system': {
-    type: 'info',
-    messages: [
-      'Starting system scan...',
-      'Scanning file system... OK',
-      'Checking system integrity... OK',
-      'Analyzing processes... OK',
-      'Scan completed: No issues found',
-    ]
-  },
-  'syscli automate backup': {
-    type: 'success',
-    messages: [
-      'Initializing backup automation...',
-      'Creating backup schedule...',
-      'Backup task added to queue',
-      'Automation configured successfully',
-    ]
-  },
-  'syscli config list': {
-    type: 'info',
-    messages: [
-      'Current Configuration:',
-      '  network: auto',
-      '  theme: dark',
-      '  log_level: verbose',
-      '  auto_update: enabled',
-    ]
-  },
-  'syscli optimize performance': {
-    type: 'success',
-    messages: [
-      'Running performance optimization...',
-      'Clearing cache... OK',
-      'Optimizing memory... OK',
-      'System performance improved by 23%',
-    ]
-  },
-  'syscli files list': {
-    type: 'info',
-    messages: [
-      'Listing system files:',
-      '  /etc/syscli/config.json',
-      '  /var/log/syscli.log',
-      '  /usr/bin/syscli',
-      'Total: 3 files',
-    ]
-  },
-  'syscli monitor start': {
-    type: 'success',
-    messages: [
-      'Starting system monitor...',
-      'Monitoring CPU, Memory, Network',
-      'Monitor active',
-    ]
-  },
-  'help': {
-    type: 'info',
-    messages: [
-      'Available commands:',
-      '  config    - Manage configuration',
-      '  scan      - Scan system or network',
-      '  automate  - Automate tasks',
-      '  install   - Install packages',
-      '  monitor   - System monitoring',
-      '  optimize  - Performance optimization',
-      'Use "syscli <command> --help" for more info',
-    ]
-  },
-};
-
 export default function App() {
-  const [logs, setLogs] = useState<LogEntry[]>(initialLogs);
+  const [logs, setLogs]       = useState<LogEntry[]>(initialLogs);
   const [history, setHistory] = useState<string[]>([]);
-  const [cpu, setCpu] = useState(45);
-  const [memory, setMemory] = useState(62);
-  const [network] = useState(true);
-  const [view, setView] = useState<'cli' | 'dashboard'>('cli');
-  const terminalRef = useRef<HTMLDivElement>(null);
+  const [cpu, setCpu]         = useState(0);
+  const [memory, setMemory]   = useState(0);
+  const [network]             = useState(true);
+  const [view, setView]       = useState<'cli' | 'dashboard'>('cli');
+  const terminalRef           = useRef<HTMLDivElement>(null);
 
-  // Simulate CPU and Memory fluctuation
+  // Poll real metrics every 3s
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCpu(prev => Math.max(20, Math.min(90, prev + (Math.random() - 0.5) * 10)));
-      setMemory(prev => Math.max(30, Math.min(85, prev + (Math.random() - 0.5) * 8)));
-    }, 2000);
-
-    return () => clearInterval(interval);
+    const fetchMetrics = () => {
+      fetch(`${API}/api/status`)
+        .then(r => r.json())
+        .then(d => {
+          setCpu(Math.round(d.cpu ?? 0));
+          setMemory(Math.round(d.mem?.usedPercent ?? 0));
+        })
+        .catch(() => {
+          // API not running — simulate
+          setCpu(prev  => Math.max(10, Math.min(90, prev + (Math.random() - 0.5) * 8)));
+          setMemory(prev => Math.max(20, Math.min(90, prev + (Math.random() - 0.5) * 6)));
+        });
+    };
+    fetchMetrics();
+    const id = setInterval(fetchMetrics, 3000);
+    return () => clearInterval(id);
   }, []);
 
-  // Auto-scroll to bottom when new logs are added
   useEffect(() => {
-    if (terminalRef.current) {
+    if (terminalRef.current)
       terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
-    }
   }, [logs]);
 
-  const getCurrentTime = () => {
-    const now = new Date();
-    return now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  };
+  const ts = () => new Date().toLocaleTimeString('en-US', { hour12: false });
 
-  const handleExecuteCommand = (command: string) => {
-    const timestamp = getCurrentTime();
-    
-    // Add command to logs
-    const commandLog: LogEntry = {
-      id: Date.now().toString(),
-      type: 'command',
-      text: command,
-      timestamp,
-    };
-    
-    setLogs(prev => [...prev, commandLog]);
+  const addLogs = (entries: LogEntry[]) => setLogs(prev => [...prev, ...entries]);
+
+  const handleExecuteCommand = async (command: string) => {
+    addLogs([{ id: Date.now().toString(), type: 'command', text: command, timestamp: ts() }]);
     setHistory(prev => [command, ...prev]);
 
-    // Simulate command execution
-    setTimeout(() => {
-      const response = commandResponses[command] || commandResponses[command.toLowerCase()];
-      
-      if (response) {
-        const responseLogs: LogEntry[] = response.messages.map((msg, index) => ({
-          id: `${Date.now()}-${index}`,
-          type: response.type,
-          text: msg,
-          timestamp: getCurrentTime(),
-        }));
-        setLogs(prev => [...prev, ...responseLogs]);
-      } else {
-        // Unknown command
-        const errorLog: LogEntry = {
-          id: `${Date.now()}-error`,
-          type: 'error',
-          text: `Command not recognized: ${command}. Type "help" for available commands.`,
-          timestamp: getCurrentTime(),
-        };
-        setLogs(prev => [...prev, errorLog]);
-      }
-    }, 100);
-  };
+    try {
+      const res  = await fetch(`${API}/api/run`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command }),
+      });
+      const data = await res.json();
+      const lines = ((data.output || '') + (data.error || ''))
+        .split('\n')
+        .filter((l: string) => l.trim());
 
-  const handleQuickCommand = (command: string) => {
-    handleExecuteCommand(command);
+      addLogs(lines.map((line: string, i: number) => ({
+        id: `${Date.now()}-${i}`,
+        type: data.code === 0 ? 'success' : 'error',
+        text: line,
+        timestamp: ts(),
+      })));
+    } catch {
+      addLogs([{
+        id: `${Date.now()}-err`,
+        type: 'error',
+        text: 'API server not reachable. Start it with: npm run server',
+        timestamp: ts(),
+      }]);
+    }
   };
 
   return (
     <div className="size-full flex flex-col bg-black font-['JetBrains_Mono',_monospace] overflow-hidden">
-      {/* Status Bar */}
       <StatusBar cpu={cpu} memory={memory} network={network} />
-
-      {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar - Only show in CLI mode */}
-        {view === 'cli' && <Sidebar onQuickCommand={handleQuickCommand} />}
-
-        {/* Content Area */}
+        {view === 'cli' && <Sidebar onQuickCommand={handleExecuteCommand} />}
         <div className="flex-1 flex flex-col bg-gray-950">
-          {/* View Toggle */}
           <div className="px-6 py-4 border-b border-cyan-900/30 flex items-center justify-between bg-black">
             <div className="flex items-center gap-3">
               <div className="w-2 h-2 rounded-full bg-green-400" style={{ boxShadow: '0 0 10px #4ade80' }} />
@@ -208,41 +105,24 @@ export default function App() {
             </div>
             <ViewToggle view={view} onViewChange={setView} />
             <div className="flex items-center gap-4 text-xs text-gray-500 font-mono">
-              <span>Uptime: 24h 15m</span>
+              <span>CPU: {cpu}%</span>
               <span>•</span>
-              <span>Tasks: 3 Active</span>
+              <span>MEM: {memory}%</span>
             </div>
           </div>
 
-          {/* CLI View */}
           {view === 'cli' ? (
             <>
-              {/* Terminal Output */}
               <div ref={terminalRef} className="flex-1 overflow-hidden">
                 <TerminalOutput logs={logs} />
               </div>
-
-              {/* Command Input */}
-              <CommandInput 
-                onExecute={handleExecuteCommand}
-                suggestions={suggestions}
-                history={history}
-              />
+              <CommandInput onExecute={handleExecuteCommand} suggestions={suggestions} history={history} />
             </>
           ) : (
-            /* Dashboard View */
-            <DashboardView 
-              cpu={cpu}
-              memory={memory}
-              network={network}
-              onQuickAction={handleExecuteCommand}
-              logs={logs}
-            />
+            <DashboardView cpu={cpu} memory={memory} network={network} onQuickAction={handleExecuteCommand} logs={logs} />
           )}
         </div>
       </div>
-
-      {/* Command Hints - Only show in CLI mode */}
       {view === 'cli' && <CommandHints />}
     </div>
   );
